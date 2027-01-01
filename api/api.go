@@ -35,6 +35,11 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+// browserCacheMaxAgeSeconds sets how long browsers may cache responses (30 minutes).
+const browserCacheMaxAgeSeconds = 1800
+
+var browserCacheControl = fmt.Sprintf("max-age=%d", browserCacheMaxAgeSeconds)
+
 // Get key from the env file
 func env(key string) string {
 
@@ -596,8 +601,7 @@ func StaticHandler(staticFiles map[string][]byte) gin.HandlerFunc {
 			data, exists := staticFiles[file] // See if the file is cached, if so get its bytes from the map
 			if exists {
 
-				// Allow browser to cache for up to one hour
-				c.Header("Cache-Control", "max-age=1800")
+				c.Header("Cache-Control", browserCacheControl)
 				// Sets header to tell client the file is gzipped
 				c.Header("Content-Encoding", "gzip")
 
@@ -978,8 +982,7 @@ func main() {
 			return
 		}
 
-		// Allow browser to cache for up to one hour
-		c.Header("Cache-Control", "max-age=1800")
+		c.Header("Cache-Control", browserCacheControl)
 		c.Data(http.StatusOK, "text/html", []byte(final.String()))
 
 	})
@@ -1037,8 +1040,7 @@ func main() {
 			abortWithError(http.StatusBadRequest, err, c)
 		}
 
-		// Allow browser to cache for up to one hour
-		c.Header("Cache-Control", "max-age=1800")
+		c.Header("Cache-Control", browserCacheControl)
 		c.Header("Content-Encoding", "gzip")
 
 		// gzip the html
